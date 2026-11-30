@@ -1,19 +1,19 @@
 {
   "schema": 1,
-  "weekOf": "2026-11-23",
-  "generatedAt": "2026-11-22T17:39:24.347Z",
+  "weekOf": "2026-11-30",
+  "generatedAt": "2026-11-30T01:20:25.185Z",
   "calibration": {
-    "status": "HOLD",
-    "headline": "Holding steady: finish the full week, including Wednesday.",
+    "status": "DELOAD",
+    "headline": "Easier week for the Austin trip (Wed–Sun): Monday ride, then keep it light.",
     "stepGoal": 7500,
     "adjustments": [
       {
-        "day": "thu",
-        "text": "Thanksgiving: do the tempo ride in the morning"
+        "day": "wed",
+        "text": "Austin travel day, no ride or Pilates"
       },
       {
-        "day": "thu",
-        "text": "Split squat: keep 10 lb, cut reps if it hurts"
+        "day": "fri",
+        "text": "In Austin: walk instead of the ride and Pilates"
       }
     ]
   },
@@ -30,30 +30,24 @@
       "ride": {
         "type": "hiit",
         "minutes": 30,
-        "level": 1
+        "level": 1,
+        "adjust": {
+          "segment": "Max Effort",
+          "resistance": -2
+        }
       }
     },
     {
       "key": "tue",
       "name": "Tuesday",
-      "zone": "Zone 2",
-      "zc": "z2",
-      "focus": "Endurance",
-      "title": "Swim or Bike Cruise",
-      "short": "Swim / cruise",
-      "text": "45–60 min home bike cruise (conversational pace)",
-      "ride": {
-        "type": "cruise",
-        "minutes": 45
-      },
-      "swap": {
-        "default": "bike",
-        "swim": {
-          "text": "45 min steady swim",
-          "pools": true
-        }
-      },
-      "finisher": "tue"
+      "zone": "Zone 1",
+      "zc": "rest",
+      "focus": "Deload",
+      "title": "Deload Easy Spin",
+      "short": "Easy spin",
+      "text": "Deload week: optional 20 min easy spin (Zone 1, conversational, low resistance). No finisher. Skip it if you feel run down.",
+      "rest": true,
+      "deload": true
     },
     {
       "key": "wed",
@@ -66,7 +60,11 @@
       "text": "20–30 min easy bike warm-up at home, immediately followed by Reformer Pilates.",
       "ride": {
         "type": "warm",
-        "minutes": 20
+        "minutes": 20,
+        "adjust": {
+          "segment": "Build",
+          "resistance": -2
+        }
       },
       "pilates": {
         "name": "Reformer Pilates"
@@ -75,25 +73,14 @@
     {
       "key": "thu",
       "name": "Thursday",
-      "zone": "Zone 2-4",
-      "zc": "z34",
-      "focus": "Endurance",
-      "title": "Swim or Tempo Burn",
-      "short": "Swim / tempo",
-      "text": "35 min bike tempo burn (comfortably hard), level 1: 1 x 15 min at tempo.",
-      "ride": {
-        "type": "tempo",
-        "minutes": 35,
-        "level": 1
-      },
-      "swap": {
-        "default": "bike",
-        "swim": {
-          "text": "45 min steady swim",
-          "pools": true
-        }
-      },
-      "finisher": "thu"
+      "zone": "Zone 1",
+      "zc": "rest",
+      "focus": "Deload",
+      "title": "Deload Easy Spin",
+      "short": "Easy spin",
+      "text": "Deload week: optional 20 min easy spin (Zone 1, conversational, low resistance). No finisher. Skip it if you feel run down.",
+      "rest": true,
+      "deload": true
     },
     {
       "key": "fri",
@@ -106,7 +93,11 @@
       "text": "20–30 min steady bike base spin at home, immediately followed by Reformer Pilates.",
       "ride": {
         "type": "base",
-        "minutes": 25
+        "minutes": 25,
+        "adjust": {
+          "segment": "Steady Base",
+          "resistance": -2
+        }
       },
       "pilates": {
         "name": "Reformer Pilates"
