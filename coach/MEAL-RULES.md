@@ -24,6 +24,7 @@ targets.local.json) and never copied here.
 | Night out | no dinner; an `out` entry of 900–1,000 kcal; breakfast + lunch (or the office entry) about 250 kcal lighter in total |
 | Holiday | no dinner; the rest of the day light, like a night out. If it's a ride day she still rides, so plan the pre-ride snack. |
 | Away all day | `mealsOut: true`, nothing else |
+| Travel day (leaving or coming home) | plan the meals eaten at home or packed; a packed meal (plane lunch, road snacks) is for both Natalie and B, with `per.b` sized from his targets; the meal out is an `out` entry |
 
 
 ## Training
@@ -39,7 +40,7 @@ targets.local.json) and never copied here.
 
 check-meals.mjs enforces all of these.
 
-- Dinners: 2+ fish (fresh or frozen: see Food safety below), 2 vegetarian, the rest poultry or red meat inside the rolling 30-day limits. Chicken sausage at most 1, tuna at most 2 servings (albacore counts 2), burrata at most once, butter or cream on at most 2 dinners (1 tbsp butter, 2 tbsp cream per person). One dinner of up to 45 min on Sat or Sun.
+- Dinners: 2+ fish (fresh on a fresh fish day, otherwise frozen: see Food safety below), 2 vegetarian (on a short travel week both scale with the dinners planned, rounded up: 2 dinners need 1 of each), the rest poultry or red meat inside the rolling 30-day limits. Chicken sausage at most 1, tuna at most 2 servings (albacore counts 2), burrata at most once, butter or cream on at most 2 dinners (1 tbsp butter, 2 tbsp cream per person). One dinner of up to 45 min on Sat or Sun.
 - Leftovers at the end: nothing bought for the week should be left after next Sunday's breakfast. If something still is (a plan changed), list it as `carryOver` [{ name, amount, note }] on the plan so next Sunday's plan uses it first.
 - About 1 dinner from the "sometimes" cuisines and about 1 favorite (`favorite: true`). `newRecipeTarget` new recipes (`isNew: true`).
 - One dinner makes an extra portion (`extraPortion: true`) for Wednesday's leftover lunch, and it is never a fish dinner. Friday's lunch is the quick lunch.
@@ -49,7 +50,8 @@ check-meals.mjs enforces all of these.
 - Waste: plan so partial bunches and packages get used across the week (the rest of the spinach in a soup, a zested citrus as dessert, one lettuce head for two meals). Name anything that will still be left over in the review.
 - Ingredients: list every ingredient of every meal and snack with its amount, including oil, salt, garnishes, B's sides and anything used to cook beans or grains. `node coach/grocery-list.mjs` builds the grocery list from these, so a missing ingredient here is missing from the cart.
 - Every day for Natalie: kcal within ±10% of target (office and out entries count), protein at least 90%, sat fat, sodium and added sugar (15 g, not counting the sweet treat) under their limits. On home days also fiber at target, 3+ vegetable servings and 5+ vegetable and fruit servings. Every dinner has 2+ vegetable servings. At most 1 cheese portion a day (up to 2 tbsp Parmesan garnish doesn't count) and 170 g whole-milk yogurt.
-- Protein 25–30 g per meal (the smoothie 20 g), 10–15 g per snack (fruit snacks excepted). Fruit after dinner on weeknights when there's room.
+- Protein comes from meals first: 25–30 g per breakfast and lunch (the smoothie 20 g), 35–40 g for Natalie at dinner (a slightly bigger protein portion), and office days count on up to 40 g from the office meals. Snacks are small and optional: at most 1 a day besides the `preRide`/11:30 snack, 10–15 g protein when it's there for protein, or fruit only when the day's protein is already covered. Fruit after dinner on weeknights when there's room.
+- Snacks vary: no snack more than twice a week. Rotate edamame, a cheese portion with fruit, measured nuts, hummus or bean dip with veg, and fruit (eggs stay weekend-only). Yogurt snacks: none on a smoothie day and at most 1 a week otherwise; yogurt inside meals (a stew topping, a sauce) is fine.
 - Never: shellfish, cured meats, protein powder, olives other than Castelvetrano, 1–2★ recipes, or hot chile unless it's served on the side for B (`sideForB: true`). Eggs as a meal and sweets only on Sat/Sun. Low-sodium soy sauce, nitrate-free sausage, no-salt-added cans, rinsed beans. Nuts, seeds, nut butters and tahini always measured.
 - Variety: no recipe twice in a week. Recipes that share a non-pantry ingredient differ in cuisine and cooking method. Dinners from last week repeat only if rated 4–5★. At least half of grain servings are whole grain (haiga rice counts as half).
 
@@ -66,11 +68,11 @@ size Natalie's portions to fill her day; B's dinner is 35–40% of his kcal and 
 
 ## Office entry
 
-kcal = Natalie's target minus that day's planned food; proteinG = protein target minus planned protein. Put the guide in `note`: "steel-cut oats; a palm of protein and half a plate of vegetables at lunch". If proteinG is over 40, add a protein snack (e.g. Straus nonfat yogurt) or a bigger dinner portion.
+kcal = Natalie's target minus that day's planned food; proteinG = protein target minus planned protein. Put the guide in `note`: "steel-cut oats; a palm of protein and half a plate of vegetables at lunch". If proteinG is over 40, make Natalie's dinner protein portion bigger first; a non-yogurt protein snack (e.g. edamame) only if that isn't enough.
 
 ## Food safety and cooking ahead
 
-- Fresh fish only for Sun–Mon dinners: USDA says to cook or freeze raw fish within 1–2 days, and Tue dinner is about 2½ days after Sunday shopping. Fish for Tue–Sat is frozen on shopping day (`frozenFish`), with a "Freeze tonight" planner reminder on Sunday and a "Thaw tonight" reminder the night before (thaw in the fridge; thawed fish keeps 1–2 more days). Meat cooked Wed or later gets a "Freeze tonight" reminder too.
+- Fresh fish only on a fresh fish day (meal-prefs `rules.freshFishDays`: Sunday shopping, plus the Wed and Fri work-from-home days), cooked the day it's bought. A Wed or Fri fish dinner gets a "Buy fresh fish today" planner reminder that day, and its grocery item says "buy fresh Wed" (or Fri). Fish on any other day is frozen on shopping day (`frozenFish`), with a "Freeze tonight" planner reminder on Sunday and a "Thaw tonight" reminder the night before (thaw in the fridge; thawed fish keeps 1–2 more days). Meat cooked Wed or later gets a "Freeze tonight" reminder too.
 - Haiga rice and dried beans are usually cooked in the Instant Pot the day they're eaten. It's hands-off, so that time doesn't count toward a dinner's time limit. Put the dry amount in that meal's Notes plus a planner reminder that day to start it early enough. Batch them on Sunday only when Natalie asks or several meals share one pot, and then give the total dry amount and which meals it covers.
 - Sunday prep: 30 min (up to 45), done after shopping alongside tonight's dinner: anything that can't be cooked the day it's eaten, washing greens and cutting veg, any sauce or dressing. Prep-ahead steps the day before (thaw, marinate) each get a planner reminder on the day they happen.
 

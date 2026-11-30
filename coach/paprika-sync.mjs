@@ -109,7 +109,10 @@ for (const x of new Set(dup)) bad('planner', `"${x}" is planned twice`);
 
 // ---- Drift checks: the plan's words must match its own data ----
 const textOn = k => planner.filter(p => p.k === k && !p.recipeUid).map(p => p.name).join(' \n ');
-const PROTEIN_WORDS = ['salmon', 'trout', 'sole', 'cod', 'halibut', 'snapper', 'tuna', 'albacore', 'shrimp', 'chicken', 'turkey', 'beef', 'lamb', 'pork', 'tofu', 'tempeh'];
+// Fresh fish days (meal-prefs rules.freshFishDays; private, so read it only if it's there). Mid-week ones need a buy reminder.
+const MIDWEEK_FISH_DAYS = (() => { try { const mp = JSON.parse(readFileSync(resolve(ROOT, 'coach/meal-prefs.local.json'), 'utf8')); return (mp.rules && mp.rules.freshFishDays || []).map(d => String(d).toLowerCase()); } catch { return []; } })();
+const FISH_WORDS = ['salmon', 'trout', 'sole', 'tuna', 'albacore', 'cod', 'halibut', 'arctic char', 'sardines', 'mackerel', 'rockfish', 'snapper', 'mahi-mahi', 'fish'];
+const PROTEIN_WORDS = ['salmon', 'trout', 'sole', 'cod', 'halibut', 'mahi-mahi', 'snapper', 'tuna', 'albacore', 'shrimp', 'chicken', 'turkey', 'beef', 'lamb', 'pork', 'tofu', 'tempeh'];
 const stripSwaps = s => low(s).replace(/instead of [^.;,)]*/g, ' ').replace(/\bfor the [^.;,)]* in the recipe/g, ' ');
 for (const k of KEYS) {
   const d = (plan.days || []).find(x => x.day === k);
@@ -131,6 +134,9 @@ for (const k of KEYS) {
     }
     // Reminders the rules call for
     const tags = (m.tags || []).map(low);
+    if (m.slot === 'dinner' && !tags.includes('frozenfish') && k !== KEYS[0] && MIDWEEK_FISH_DAYS.includes(k) && plan.weekOf >= '2026-12-06' && (m.protein || []).map(low).some(w => FISH_WORDS.includes(w))) {
+      if (!/buy[^\n]*fish|fish[^\n]*(market|buy)/i.test(textOn(k))) bad(where, `fresh fish bought ${LABEL[k]}: add a "Buy fresh fish today" reminder on ${LABEL[k]}`);
+    }
     if (tags.includes('frozenfish')) {
       const fish = (m.protein || []).map(low).find(w => PROTEIN_WORDS.includes(w)) || PROTEIN_WORDS.find(w => allowed.includes(w)) || 'fish';
       const i = KEYS.indexOf(k);

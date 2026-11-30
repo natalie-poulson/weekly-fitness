@@ -34,6 +34,7 @@ An unknown option or a missing value stops the run.
 - `--res day=+n` · adds to the saved resistance offset on that day's work intervals. The total stays between −3 and +4 (`limits.resistanceOffset`).
 - `--headline "..."` · one line shown with the plan.
 - `--note "day: text"` or `--note "text"` · change notes shown in the app (repeatable). Notes describe *this* week's change, so a run with no `--note` clears last week's.
+- `--off day` · repeatable: no training that day this week (travel, a skipped day). Not a progression change; update-block.mjs marks the day `rest` (`off: true`) so the meal plan skips pre-ride and Pilates snacks. Cleared each run.
 - `--keep-notes` · keep last week's notes when there's no new `--note`. (`--clear-notes` still works; clearing is now the default.)
 - `--week YYYY-MM-DD` · the Monday the plan starts, in local time. Default: the Monday after today. A non-Monday is rejected with the right Monday named. More than 6 days in the past, or earlier than `current.lastPlanWeekOf`, needs `--force`; more than 2 weeks ahead prints a warning.
 - `--save` · writes `current` back to `training.json`, so next week starts from these values and the easier-week counter moves on.

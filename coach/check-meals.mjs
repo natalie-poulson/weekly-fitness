@@ -80,11 +80,12 @@ const md = dt => `${dt.getMonth() + 1}/${dt.getDate()}`;
 const validWeek = w => /^\d{4}-\d{2}-\d{2}$/.test(w || '') && [0, 1].includes(startOf(w).getDay());
 if (!validWeek(plan.weekOf)) fail(`The plan's weekOf (${plan.weekOf}) must be the Sunday it starts, like 2026-11-29.`);
 const KEYS = keysFor(plan.weekOf);   // this plan's days in order
-// Fresh fish is bought on shopping day (the Sunday the plan starts, or before it) and cooked by the next day
-// (USDA FSIS: cook or freeze raw fish within 1-2 days; shopping is Sunday morning, so Tue dinner would be ~2.5 days): Sun-Mon.
-// Later fish is frozen on shopping day and thawed in the fridge the night before (thawed fish keeps 1-2 more days).
-const shopN = dayNum(startOf(plan.weekOf)) - startOf(plan.weekOf).getDay();
-const FRESH_FISH_DAYS = KEYS.filter(k => dayNum(dateOf(plan.weekOf, k)) - shopN <= 1);
+// Fresh fish is cooked the day it's bought, on a fresh fish day (meal-prefs rules.freshFishDays; default: shopping
+// day only). Fish on any other day is frozen on shopping day and thawed in the fridge the night before (frozenFish).
+// Plans before FRESH_RULE_FROM keep the old window (bought Sunday, cooked by Monday).
+const FRESH_RULE_FROM = '2026-12-06';
+const FRESH_DAYS_CFG = Array.isArray(MP.rules && MP.rules.freshFishDays) ? MP.rules.freshFishDays.map(d => String(d).toLowerCase()) : [DOW[startOf(plan.weekOf).getDay()]];
+const FRESH_FISH_DAYS = plan.weekOf < FRESH_RULE_FROM ? KEYS.slice(0, 2) : KEYS.filter(k => FRESH_DAYS_CFG.includes(k === 'nextSun' ? 'sun' : k));
 
 // ---- Helpers ----
 const low = s => String(s ?? '').toLowerCase().trim();
@@ -106,7 +107,7 @@ const bad = (w, msg) => errs.push(`${w}: ${msg}`);
 const warn = (w, msg) => warns.push(`${w}: ${msg}`);
 
 // ---- Vocabulary ----
-const FISH = ['salmon', 'trout', 'sole', 'tuna', 'albacore', 'cod', 'halibut', 'arctic char', 'sardines', 'mackerel', 'rockfish', 'snapper', 'fish'];
+const FISH = ['salmon', 'trout', 'sole', 'tuna', 'albacore', 'cod', 'halibut', 'mahi-mahi', 'mahi', 'arctic char', 'sardines', 'mackerel', 'rockfish', 'snapper', 'fish'];
 const MEAT = ['chicken', 'chicken breast', 'chicken thighs', 'ground chicken', 'turkey', 'ground turkey', 'chicken sausage', 'pork sausage', 'beef', 'lamb'];
 const OTHER = ['tofu', 'tempeh', 'beans', 'lentils', 'chickpeas', 'edamame', 'eggs', 'yogurt', 'cheese', 'dairy', 'nuts'];
 const KNOWN = new Set([...FISH, ...MEAT, ...OTHER]);
@@ -249,7 +250,7 @@ for (const k of KEYS) {
     if (slot('breakfast').length || slot('lunch').length) bad(where, 'office day: the office provides breakfast and lunch, so plan only dinner and snacks');
     const o = slot('office')[0];
     if (!o) bad(where, 'office day: add an "office" entry with the kcal and protein left for office meals');
-    else if (mine(o) && n0(mine(o).proteinG) > OFFICE_PROTEIN_MAX_G) warn(where, `office meals would need ${fmt(mine(o).proteinG)} g protein (they cover about ${OFFICE_PROTEIN_MAX_G}); add a protein snack like Straus yogurt or a bigger dinner portion`);
+    else if (mine(o) && n0(mine(o).proteinG) > OFFICE_PROTEIN_MAX_G) warn(where, `office meals would need ${fmt(mine(o).proteinG)} g protein (they cover about ${OFFICE_PROTEIN_MAX_G}); make the dinner protein portion bigger first (or a non-yogurt protein snack like edamame)`);
   } else if (slot('office').length) warn(where, 'has an "office" entry but isn\'t an office day');
   if (d.nightOut) {
     const o = slot('out')[0], kc = o && mine(o) ? mine(o).kcal : null;
@@ -297,7 +298,7 @@ for (const k of KEYS) {
     }
     if (CARB_NIGHTS.includes(k) && !(hasTag(m, 'carbForward') || CARB_FORWARD.test(text))) bad(where, `carb-forward dinner (rice, pasta, potatoes or polenta) the night before ${k === 'sun' ? 'Monday HIIT' : 'Thursday tempo'}`);
     if (d.swim && !(hasTag(m, 'sheetPan') || hasTag(m, 'prepAhead') || /sheet/.test(low(m.method)))) warn(where, 'swim night: dinner at about 7:45 should be sheet-pan or prepped ahead');
-    if (isFishMeal(m) && !FRESH_FISH_DAYS.includes(k) && !hasTag(m, 'frozenFish')) bad(where, `fresh fish only on ${FRESH_FISH_DAYS.join(', ')} (USDA: cook or freeze raw fish within 1-2 days); freeze it on shopping day, thaw it in the fridge the night before, and tag frozenFish`);
+    if (isFishMeal(m) && !FRESH_FISH_DAYS.includes(k) && !hasTag(m, 'frozenFish')) bad(where, `fresh fish only on a fresh fish day (${FRESH_FISH_DAYS.join(', ')}), cooked the day it's bought; otherwise freeze it on shopping day, thaw it in the fridge the night before, and tag frozenFish`);
     if (v && n0(v.vegServings) < DINNER_VEG_MIN) bad(where, `dinner has ${n0(v.vegServings)} vegetable servings; make it about half the plate (${DINNER_VEG_MIN}+)`);
     if (hasTag(m, 'goodEggs') && v && n0(v.sodiumMg) >= 900) warn(where, `Good Eggs dinner has ${fmt(v.sodiumMg)} mg sodium; target 800 mg or less (900+ flagged)`);
   }
@@ -357,13 +358,16 @@ const planned = rows.filter(r => !['office', 'out'].includes(r.m.slot));
 const dinnersW = planned.filter(r => r.m.slot === 'dinner');
 const fresh = planned.filter(r => !r.m.leftoverOf);
 
-const fishMin = R.fishMealsPerWeekMin ?? 2;
+// Short weeks (travel): the fish and vegetarian minimums scale with the dinners planned, rounded up
+// (a normal week with a night out still needs 2 of each; a 2-dinner week needs 1).
+const scaled = base => Math.min(base, Math.ceil(base * dinnersW.length / 7));
+const fishMin = scaled(R.fishMealsPerWeekMin ?? 2);
 const fish = fresh.filter(r => isFishMeal(r.m)).length;
 if (fish < fishMin) bad('week', `${fish} fish meal(s); plan at least ${fishMin}`);
 const tunaMax = R.tunaServingsPerWeekMax ?? 2;
 const tuna = planned.reduce((a, r) => { const p = protOf(r.m); return a + (p.includes('albacore') ? (r.m.tunaServings ?? 2) : p.includes('tuna') ? (r.m.tunaServings ?? 1) : 0); }, 0);
 if (tuna > tunaMax) bad('week', `${tuna} tuna servings (albacore counts as 2); max ${tunaMax}`);
-const vegMin = R.vegetarianDinnersPerWeek ?? 2;
+const vegMin = scaled(R.vegetarianDinnersPerWeek ?? 2);
 const vegDinners = dinnersW.filter(r => isVegetarian(r.m)).length;
 if (vegDinners < vegMin) bad('week', `${vegDinners} vegetarian dinner(s); plan ${vegMin}`);
 const csMax = (R.sausage && R.sausage.chickenPerWeekMax) ?? 1;
@@ -396,6 +400,27 @@ for (let i = 0; i < recipes.length; i++) for (let j = i + 1; j < recipes.length;
   if (!both.length) continue;
   const same = [low(A.m.cuisine) && low(A.m.cuisine) === low(B.m.cuisine) && 'cuisine', low(A.m.method) && low(A.m.method) === low(B.m.method) && 'cooking method'].filter(Boolean);
   if (same.length) warn('week', `"${A.m.recipe}" (${A.k}) and "${B.m.recipe}" (${B.k}) share ${both.slice(0, 3).join(', ')} but have the same ${same.join(' and ')}; vary them`);
+}
+
+// Snacks (plans from SNACK_RULE_FROM): protein from meals first, few snacks, little yogurt, variety
+const SNACK_RULE_FROM = '2026-12-06';
+if (plan.weekOf >= SNACK_RULE_FROM) {
+  const isYogurtSnack = m => m.slot === 'snack' && ingsOf(m).some(i => /yogh?urt/.test(low(i.name)));
+  const dayRows = k => planned.filter(r => r.k === k);
+  let yogurtSnacks = 0;
+  for (const k of KEYS) {
+    const rs = dayRows(k), snacks = rs.filter(r => r.m.slot === 'snack');
+    if (snacks.length > 1) warn(k, `${snacks.length} snacks besides the pre-ride/11:30 snack; at most 1 (put the protein in meals)`);
+    for (const r of snacks.filter(r => isYogurtSnack(r.m))) {
+      yogurtSnacks++;
+      if (rs.some(x => hasTag(x.m, 'smoothie'))) bad(k, `yogurt snack on a smoothie day ("${r.m.recipe}"); pick another snack`);
+    }
+    for (const r of rs.filter(r => r.m.slot === 'dinner')) { const v = mine(r.m); if (v && isNum(v.proteinG) && v.proteinG < 35) warn(k, `dinner has ${fmt(v.proteinG)} g protein for Natalie; aim for 35-40 so snacks can stay small`); }
+  }
+  if (yogurtSnacks > 1) bad('week', `${yogurtSnacks} yogurt snacks; at most 1 a week (yogurt inside meals is fine)`);
+  const snackCount = new Map();
+  for (const r of planned.filter(r => r.m.slot === 'snack' || r.m.slot === 'preRide')) { const key = nameKey(r.m); if (key) snackCount.set(key, (snackCount.get(key) || 0) + 1); }
+  for (const [key, n] of snackCount) if (n > 2) warn('week', `snack "${key}" ${n} times; at most twice a week, so vary them`);
 }
 
 // Whole grains

@@ -9,6 +9,7 @@
 //   --status PROGRESS|HOLD|DELOAD     --steps N            --ride day=min (tue, wed, fri)
 //   --level day=N (mon HIIT, thu tempo)                    --res day=+n
 //   --headline "..."   --note "day: text" (repeatable; cleared each run unless --keep-notes)
+//   --off day (repeatable: no training that day, e.g. travel; meal planning treats it as rest; cleared each run)
 //   --week YYYY-MM-DD (a Monday; default next Monday)      --save   --dry-run   --force
 //
 // RULES.md allows one change a week (progression.maxChangesPerWeek). --steps, --ride, --level and --res
@@ -30,7 +31,7 @@ function readJson(p) { try { return JSON.parse(readFileSync(p, 'utf8')); } catch
 const fmtOff = v => (v > 0 ? '+' : '') + v;
 
 // ---- Arguments: unknown options and missing values stop the run instead of being ignored ----
-const VALUED = new Set(['--status', '--steps', '--ride', '--level', '--res', '--headline', '--note', '--week']);
+const VALUED = new Set(['--status', '--steps', '--ride', '--level', '--res', '--headline', '--note', '--week', '--off']);
 const SWITCHES = new Set(['--save', '--dry-run', '--force', '--keep-notes', '--clear-notes']);
 const args = process.argv.slice(2);
 for (let i = 0; i < args.length; i++) {
@@ -137,6 +138,11 @@ if (notes.length) {
     return m ? { day: m[1], text: m[2] } : { day: null, text: n };
   });
 } else if (!has('--keep-notes')) cur.adjustments = [];   // --clear-notes still works; it's now the default
+
+// ---- --off: days with no training this week (travel, a skipped day). Not a progression change; cleared each run ----
+const offDays = all('--off').map(s => s.toLowerCase());
+for (const d of offDays) if (!['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].includes(d)) fail(`--off ${d}: use mon, tue, wed, thu, fri, sat or sun.`);
+cur.offDays = [...new Set(offDays)];
 
 // ---- --week: a real Monday, in local time. Default: the Monday after today ----
 const DAY_MS = 86400000;

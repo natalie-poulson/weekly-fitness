@@ -17,7 +17,7 @@ Follow CLAUDE.md. Everything read here is private: never copy kcal, weights or t
 
 1. Read `coach/targets.local.json` and `coach/meal-prefs.local.json`.
 2. Use web search (`site:goodeggs.com`) to find currently available meal kits and prepared entrees.
-3. Every rule in `coach/MEAL-RULES.md` still applies (no shellfish or cured meat, mild chiles with hot sauce on the side for B, fish only fresh early in the week or frozen, the tuna count). On top of those:
+3. Every rule in `coach/MEAL-RULES.md` still applies (no shellfish or cured meat, mild chiles with hot sauce on the side for B, fish fresh only on a fresh fish day (Sun, Wed, Fri), otherwise frozen, the tuna count). On top of those:
 4. Heart-health limits:
    - Sodium: target ≤800 mg sodium per serving for dinner. Flag any entree at 900 mg or above.
    - Saturated fat: avoid heavy cream or cheese-loaded entrees to stay under Natalie's daily cap (`satFatMaxG` in targets.local.json).

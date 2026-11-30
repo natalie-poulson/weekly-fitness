@@ -105,7 +105,9 @@ function rideMinutes(d) {
   }
   return c.minutes[d.key];
 }
+const OFF = new Set(Array.isArray(c.offDays) ? c.offDays : []);   // build-plan --off: travel or skipped days
 const trainingDays = T.days.map(d => {
+  if (OFF.has(d.key)) return { day: d.key, title: `${d.title} (off this week)`, load: 'rest', minutes: null, finisher: false, pilates: false, off: true };
   const deload = deloadWeek && T.deload.days.includes(d.key);
   let load = deload ? 'rest' : (LOAD[d.zc] || 'easy');
   if (!deload && load === 'easy' && d.pilates) load = 'moderate';

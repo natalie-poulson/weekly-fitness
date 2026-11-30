@@ -39,7 +39,7 @@ const SLOT = { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', snack: 
 
 // Aisles in Natalie's Paprika. First match wins, so specific words come before general ones.
 const AISLES = [
-  ['Seafood', /\b(sole|salmon|trout|cod|halibut|fish|snapper|rockfish)\b/],
+  ['Seafood', /\b(sole|salmon|trout|cod|halibut|mahi|fish|snapper|rockfish)\b/],
   ['Canned and Jar Goods', /\b(canned|can\b|tuna|broth|stock|tomatoes, no salt|tomato paste|capers|peanut butter)\b/],
   ['Meat', /\b(chicken|turkey|beef|lamb|sausage)\b/],
   ['Frozen Foods', /\bfrozen\b/],

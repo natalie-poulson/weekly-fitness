@@ -10,7 +10,7 @@ Follow CLAUDE.md. Everything read here is private: never copy kcal, weights or t
 
 0. `coach/MEAL-RULES.md`: every meal rule (read it in full first).
 1. Dates: `weekOf` = today, the Sunday she shops (YYYY-MM-DD); the plan runs from tonight's dinner to next Sunday's breakfast (`nextSun`), as in MEAL-RULES.md. On another day, use the coming Sunday and say so.
-1a. The plan just before this one in meal-history: if it has `carryOver` (food already bought but not used), use those items first and mark them `onHand: true` so they aren't bought twice.
+1a. The plan just before this one in meal-history: if it has `carryOver` (food already bought but not used), list those items in the step 1 questions and ask Natalie to confirm each is still there and roughly how much. Use only the confirmed ones first, mark them `onHand: true` so they aren't bought twice, and put anything she didn't confirm on the grocery list.
 2. `coach/targets.local.json`: Natalie's kcal, proteinG, fiberG, satFatMaxG, sodiumMaxMg; B's kcal and proteinG; `status`; `trainingDays`. These are this week's targets (already updated by this morning's check-in).
 3. `coach/training.json` → `current.status`. If it is `DELOAD`: plan Tue/Thu as rest days for meals (no pre-ride snack), skip the carb-forward dinners, and say so in the review. Otherwise plan the normal week.
 4. `coach/meal-prefs.local.json`: every food, timing and grocery rule.
@@ -28,6 +28,7 @@ Ask the `household.askBeforePlanning` questions, with defaults filled in so "def
 - Holidays or special days (e.g. Thanksgiving, Thu Nov 26: ride as usual, dinner at a friend's)?
 - Anything else: guests, a late night, travel, food to use up?
 - Already at home in quantity (eggs, yogurt, bread, tortillas)? (sets `plan.stock` so the package check counts it)
+- Still there from last week (each `carryOver` item, with roughly how much)? Only confirmed items count as on hand.
 - Too tired to cook next week? If yes, suggest /good-eggs instead.
 
 If B's weight or activity changed, update coach/profile.json and run `node coach/update-block.mjs`.
