@@ -109,6 +109,8 @@ for (const x of new Set(dup)) bad('planner', `"${x}" is planned twice`);
 
 // ---- Drift checks: the plan's words must match its own data ----
 const textOn = k => planner.filter(p => p.k === k && !p.recipeUid).map(p => p.name).join(' \n ');
+// Weigh-in reminder on the planning morning keeps the weight trend going (plans from 2026-12-06)
+if (KEYS.includes('nextSun') && plan.weekOf >= '2026-12-06' && !/weigh/i.test(textOn('nextSun'))) bad('nextSun', 'add a "Weigh in before breakfast (Sunday check-in)" reminder on next Sunday');
 // Fresh fish days (meal-prefs rules.freshFishDays; private, so read it only if it's there). Mid-week ones need a buy reminder.
 const MIDWEEK_FISH_DAYS = (() => { try { const mp = JSON.parse(readFileSync(resolve(ROOT, 'coach/meal-prefs.local.json'), 'utf8')); return (mp.rules && mp.rules.freshFishDays || []).map(d => String(d).toLowerCase()); } catch { return []; } })();
 const FISH_WORDS = ['salmon', 'trout', 'sole', 'tuna', 'albacore', 'cod', 'halibut', 'arctic char', 'sardines', 'mackerel', 'rockfish', 'snapper', 'mahi-mahi', 'fish'];
@@ -140,7 +142,8 @@ for (const k of KEYS) {
     if (tags.includes('frozenfish')) {
       const fish = (m.protein || []).map(low).find(w => PROTEIN_WORDS.includes(w)) || PROTEIN_WORDS.find(w => allowed.includes(w)) || 'fish';
       const i = KEYS.indexOf(k);
-      if (!new RegExp(`freeze[^\\n]*${fish}|${fish}[^\\n]*freez`, 'i').test(textOn(KEYS[0]))) bad(where, `frozen ${fish}: add a "Freeze tonight" reminder on ${LABEL[KEYS[0]]}`);
+      // Freeze on shopping day, or on the delivery day when it arrives later (e.g. a Good Eggs delivery): any day before the fish is eaten
+      if (!KEYS.slice(0, Math.max(i, 1)).some(j => new RegExp(`freeze[^\\n]*${fish}|${fish}[^\\n]*freez`, 'i').test(textOn(j)))) bad(where, `frozen ${fish}: add a "Freeze tonight" reminder on ${LABEL[KEYS[0]]} (or the day it's delivered)`);
       if (i > 0 && !new RegExp(`thaw[^\\n]*${fish}|${fish}[^\\n]*thaw`, 'i').test(textOn(KEYS[i - 1]))) bad(where, `frozen ${fish}: add a "Thaw tonight" reminder on ${LABEL[KEYS[i - 1]]}`);
     }
     const STAPLE = /\b(rice|beans?|lentils?|chickpeas?|farro|quinoa|barley|bulgur|polenta|freekeh|millet)\b/, NOT = /vinegar|wine|green beans?|edamame|canned|noodles?|paper|flour|sauce|paste|hummus/;
@@ -159,7 +162,10 @@ const cmd = args[0];
 const readArg = () => { const f = args[1]; if (!f || !existsSync(f)) fail(`Give the file with the Paprika output: ${cmd} <file>`); return readFileSync(f, 'utf8'); };
 
 if (cmd === 'record') {
-  const text = readArg();
+  let text = readArg();
+  // A JSON list works too, when the raw tool output can't be saved: [{ name, uid, date, type, recipe }] for planner
+  // entries (recipe = the linked recipe UID, if any) and [{ name, uid, list: true }] for grocery items.
+  if (/^\s*\[/.test(text)) text = JSON.parse(text).map(x => x.list ? `# ${x.name}\n\n**UID:** \`${x.uid}\`\n**List:** x\n` : `# ${x.name}\n\n**UID:** \`${x.uid}\`\n**Date:** ${x.date} 00:00:00\n**Type:** ${x.type}\n**Recipe:** ${x.recipe ? `linked (\`${x.recipe}\`)` : '_(freeform)_'}\n`).join('\n');
   let n = 0, del = 0, g = 0;
   // Replay the tool outputs in order (a meal can be added, deleted and added again).
   // add_meals / update_meal blocks: "# Name\n\n**UID:** `X`\n**Date:** 2026-11-22 ...\n**Type:** Dinner\n**Recipe:** ... (`UID`) | _(freeform)_"
@@ -244,7 +250,7 @@ if (cmd === 'compare-grocery') {
   try { gl = JSON.parse(execFileSync(process.execPath, [resolve(ROOT, 'coach/grocery-list.mjs'), '--json', '--week', plan.weekOf], { encoding: 'utf8' })); }
   catch (e) { fail('grocery-list.mjs failed: ' + (e.stdout || e.message)); }
   // Loose name match: ignore sizes and prep words, treat stock as broth.
-  const SKIP = ['fresh', 'small', 'large', 'medium', 'boneless', 'skinless', 'whole', 'low', 'sodium', 'added', 'salt', 'pitted', 'frozen', 'arils', 'pure', 'extract', 'sweetened', 'flaked', 'shelled', 'cooked', 'dry', 'dried', 'fillets', 'fillet'];
+  const SKIP = ['fresh', 'small', 'large', 'medium', 'boneless', 'skinless', 'whole', 'low', 'sodium', 'added', 'salt', 'pitted', 'frozen', 'arils', 'pure', 'extract', 'sweetened', 'flaked', 'shelled', 'cooked', 'dry', 'dried', 'fillets', 'fillet', 'greens', 'ground', 'toasted', 'flaky'];
   const norm = s => low(s).replace(/\(.*?\)/g, '').replace(/,.*$/, '').replace(/\bstock\b/g, 'broth').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   const core = s => norm(s).split(' ').filter(w => w.length > 2 && !SKIP.includes(w));
   // Bought as something else (an item can't be renamed in Paprika): plan.groceryAs { "planned name": "name on the list" }

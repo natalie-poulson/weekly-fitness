@@ -9,7 +9,9 @@ The Sunday check-in follows these rules. The signal thresholds match the app's P
 | Weight | the 3-week trend fell 0.3 lb or more since the last weigh-in | history.json |
 | Workouts | completed sessions ≥ 90% of planned | Garmin |
 | Nutrition | 6 or more of 7 days on the meal plan | check-in answer |
-| Recovery | average Body Battery ≥ 55 **and** Sleep Score ≥ 72 | Garmin |
+| Recovery | average Body Battery at wake ≥ 55 **and** Sleep Score ≥ 72 | Garmin |
+
+Body Battery = the daily value at wake-up (`bodyBatteryAtWakeTime` in Garmin's daily summary), averaged over Mon–Sun; Sleep Score = the nightly score averaged the same way. `node coach/garmin-week.mjs` computes both.
 
 3-week trend = average of the weigh-ins from the last 3 weeks (missed weeks are skipped). Never judge on a single weigh-in. Target pace: 0.5% of body weight a week (`nutrition.weeklyLossPctTarget`); the safe range is 0.5–0.8% (`goals.weeklyLossPct` in history.json).
 

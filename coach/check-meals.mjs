@@ -17,7 +17,10 @@
 //                tofu, tempeh, beans, lentils, chickpeas, eggs
 //   tags         carbForward, sweet, smoothie, sheetPan, prepAhead, frozenFish, burrata, fruit, needsFridge, goodEggs
 //   grains       [{ name, servings }] in Natalie's servings ("whole": true | false | 0.5 overrides the guess)
-//   ingredients  [{ name, amount, sideForB }]
+//   ingredients  [{ name, amount, sideForB, onHand, goodEggs, filler, proteinG }]
+//                goodEggs: delivered by Good Eggs (precooked; never on the grocery list)
+//                filler: an optional side protein added only to reach the protein target; proteinG = Natalie's grams from it
+//   requested    true when Natalie asked for a 3★ recipe (otherwise 3★ recipes aren't planned)
 //   leftoverOf   (lunch) the day of the dinner it comes from;  extraPortion (dinner) true if it makes one
 //   per.natalie  kcal, proteinG, fiberG, satFatG, sodiumMg, addedSugarG, vegServings, fruitServings,
 //                cheesePortions, butterTbsp, creamTbsp, wholeMilkYogurtG   (per.b is optional, not checked)
@@ -161,6 +164,8 @@ const CHEESE_MAX = (R.cheese && R.cheese.portionsPerPersonPerDayMax) ?? 1;
 const YOGURT_MAX = (R.yogurt && R.yogurt.wholeMilkMaxGPerDay) ?? 170;
 const BC = R.butterAndCream || {};
 const BUTTER_MAX = BC.butterTbspPerPersonMax ?? 1, CREAM_MAX = BC.creamTbspPerPersonMax ?? 2, BC_DINNERS = BC.dinnersPerWeekMax ?? 2;
+const PF = R.proteinFillers || {};
+const CORE_MIN = PF.coreProteinMinShare ?? 0.8, FILLER_MAX = PF.sameFoodPerWeekMax ?? 2;
 const VEG = R.vegetables || {};
 const VEG_MIN = VEG.vegServingsPerDayMin ?? 3, VF_MIN = VEG.vegAndFruitServingsPerDayMin ?? 5;
 
@@ -183,7 +188,7 @@ function checkFood(m, where) {
     if (SOY.test(n) && !LOW_NA.test(n)) warn(label, `"${i.name}": use low-sodium`);
     if (NUTS.test(n) && !low(i.amount)) bad(label, `"${i.name}" needs a measured amount (1 oz nuts or seeds, 1 tbsp nut butter or tahini)`);
     if (/sausage/.test(n) && !/nitrate[- ]free|uncured/.test(n)) warn(label, `"${i.name}": buy nitrate-free`);
-    if (DRY_STAPLE.test(n) && !NOT_DRY_STAPLE.test(n) && !/\bcans?\b/.test(low(i.amount)) && !/\bdry\b|\bdried\b/.test(low(i.amount))) bad(label, `"${i.name}": rice, grains and beans are cooked from dry; give the dry amount to cook (e.g. "2/3 cup dry" or "1 1/2 cups cooked (from 1/2 cup dry)")`);
+    if (!i.goodEggs && DRY_STAPLE.test(n) && !NOT_DRY_STAPLE.test(n) && !/\bcans?\b/.test(low(i.amount)) && !/\bdry\b|\bdried\b/.test(low(i.amount))) bad(label, `"${i.name}": rice, grains and beans are cooked from dry; give the dry amount to cook (e.g. "2/3 cup dry" or "1 1/2 cups cooked (from 1/2 cup dry)")`);
   }
   if (protOf(m).includes('pork')) bad(label, 'no pork other than pork sausage');
   for (const p of protOf(m)) if (!KNOWN.has(p)) warn(label, `protein "${p}" isn't a known tag, so the protein limits can't count it`);
@@ -316,6 +321,7 @@ for (const k of KEYS) {
     if (!hasTag(m, 'sweet')) S.sugar += n0(v.addedSugarG);
     S.veg += n0(v.vegServings); S.fruit += n0(v.fruitServings);
     S.cheese += n0(v.cheesePortions); S.yogurt += n0(v.wholeMilkYogurtG);
+    for (const i of ingsOf(m)) if (i.filler && !i.sideForB) S.filler = (S.filler || 0) + n0(i.proteinG);
     if (!['office', 'out'].includes(m.slot) && !(isNum(v.fiberG) && isNum(v.satFatG) && isNum(v.sodiumMg))) unlisted++;
     if (n0(v.butterTbsp) > BUTTER_MAX) bad(where, `${m.slot}: ${v.butterTbsp} tbsp butter; max ${BUTTER_MAX}`);
     if (n0(v.creamTbsp) > CREAM_MAX) bad(where, `${m.slot}: ${v.creamTbsp} tbsp cream; max ${CREAM_MAX}`);
@@ -339,6 +345,8 @@ for (const k of KEYS) {
     const pOk = t.proteinG == null || S.protein >= t.proteinG * (1 - TOL);
     if (!kOk) bad(where, `${fmt(S.kcal)} kcal; target ${fmt(t.kcal)} ±${Math.round(TOL * 100)}%`);
     if (!pOk) bad(where, `${fmt(S.protein)} g protein; target ${t.proteinG} g`);
+    // Fillers are optional top-ups: the day still has to reach CORE_MIN of the target without them
+    if (t.proteinG != null && S.filler && S.protein - S.filler < t.proteinG * CORE_MIN) bad(where, `${fmt(S.protein - S.filler)} g protein without the optional fillers (${fmt(S.filler)} g); meals alone should reach ${Math.round(CORE_MIN * 100)}% of ${t.proteinG} g, so pick recipes with more protein built in`);
     line = `${fmt(S.kcal)}/${fmt(t.kcal)} kcal ${mark(kOk)}, ${fmt(S.protein)}/${t.proteinG ?? '—'} g protein ${mark(pOk)}`;
   }
   if (!partial && !d.holiday && !d.dinnerOnly && !d.breakfastOnly) {
@@ -499,6 +507,25 @@ for (const [label, test, max] of LIMITS) {
     if (c > worst) { worst = c; worstDay = k; }
   }
   if (worst > max) bad(`${WINDOW_DAYS} days`, `${worst} ${label} in the ${WINDOW_DAYS} days ending ${worstDay} ${md(dateOf(plan.weekOf, worstDay))}; max ${max}`);
+}
+
+// 3★ recipes: planned only when Natalie asks for one (requested: true); 1-2★ never
+for (const r of planned) if (isNum(r.m.rating) && r.m.rating === 3 && !r.m.requested) bad(r.k, `"${r.m.recipe}" is rated 3★; plan it only if Natalie asks for it (requested: true)`);
+
+// Protein fillers: the same side protein at most FILLER_MAX times a week (B's sides count too: it's the same bag)
+const fillerKey = n => low(n).replace(/\(.*?\)/g, '').replace(/\b(frozen|shelled|steamed|extra|plain)\b/g, '').replace(/\s+/g, ' ').trim();
+const fillers = new Map();
+for (const r of planned) for (const i of ingsOf(r.m)) if (i.filler) { const k = fillerKey(i.name); if (!fillers.has(k)) fillers.set(k, new Set()); fillers.get(k).add(`${r.k} ${r.m.slot}`); }
+for (const [k, uses] of fillers) if (uses.size > FILLER_MAX) bad('week', `protein filler "${k}" ${uses.size} times (${[...uses].join(', ')}); max ${FILLER_MAX} a week: vary it, or choose recipes with the protein built in`);
+
+// Use what's at home first: last plan's carryOver should show up in this plan (onHand)
+if (prev && list(prev.carryOver).length) {
+  const used = new Set(planned.flatMap(r => ingsOf(r.m)).filter(i => i.onHand).map(i => fillerKey(i.name)));
+  for (const c of list(prev.carryOver)) {
+    const k = fillerKey(c.name);
+    if (!k || /pantry/.test(k)) continue;
+    if (![...used].some(u => u.includes(k) || k.includes(u))) warn('week', `"${c.name}" (${c.amount || 'some'}) was left from last week; plan a meal that uses it, or confirm it's gone`);
+  }
 }
 
 // ---- Result ----

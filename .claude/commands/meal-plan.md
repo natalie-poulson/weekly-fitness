@@ -22,14 +22,15 @@ Follow CLAUDE.md. Everything read here is private: never copy kcal, weights or t
 
 Ask the `household.askBeforePlanning` questions, with defaults filled in so "defaults" is a full answer:
 - Tonight (Sunday): dinner only? (default yes; say if lunch still needs planning)
-- Office days next week? (default Mon, Tue, Thu)
+- Office days next week? Ask about each weekday by name, Friday included (default Mon, Tue, Thu)
 - Nights out, takeout or away? Which day, and is it dinner only or all day?
 - Swimming instead of biking on Tue or Thu? (rare)
 - Holidays or special days (e.g. Thanksgiving, Thu Nov 26: ride as usual, dinner at a friend's)?
 - Anything else: guests, a late night, travel, food to use up?
 - Already at home in quantity (eggs, yogurt, bread, tortillas)? (sets `plan.stock` so the package check counts it)
 - Still there from last week (each `carryOver` item, with roughly how much)? Only confirmed items count as on hand.
-- Too tired to cook next week? If yes, suggest /good-eggs instead.
+- Too tired to cook next week? If yes, ask which meals Good Eggs covers (default: weekday dinners as meal kits; Kitchen soups OK) and the delivery day (default Monday), then follow "Good Eggs weeks" in MEAL-RULES.md and /good-eggs.
+- Anything to use up (an unopened cheese, a half bag of greens)? Plan recipes around these and the confirmed carryOver first.
 
 If B's weight or activity changed, update coach/profile.json and run `node coach/update-block.mjs`.
 
@@ -88,7 +89,7 @@ Write the plan to `coach/meal-history.local.json` → `plans`, replacing any pla
 - Paprika (written now, so the preview and the sync come straight from the plan): `recipes` [{ uid, title, notes: [Coach Notes lines] }] on every meal with a Paprika recipe (look up or create the recipe first to get its uid), `plannerName` on every meal without one (Quick Assembly: every amount; office: "Office: ~<kcal> kcal / <g> g protein left (<guide>)"), `plannerExtras` for side entries, and `plan.reminders` [{ day, type, text }].
 - Packages: `plan.buy` for anything bought by the package, `plan.stock` for food already at home (ask; "enough" only when she confirms).
 
-Run `node coach/check-meals.mjs --week <weekOf>`. Fix every ✗ and run it again until it passes. Fix warnings where it's easy; list the rest in the review. Never show a plan that fails.
+Mark optional side proteins `filler: true` with Natalie's `proteinG` (see MEAL-RULES.md), add the nextSun weigh-in reminder, and run `node coach/check-meals.mjs --week <weekOf>`. Fix every ✗ and run it again until it passes. Fix warnings where it's easy; list the rest in the review. Never show a plan that fails.
 
 ## 4. Review
 

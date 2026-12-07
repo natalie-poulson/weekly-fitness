@@ -40,9 +40,11 @@ const SLOT = { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', snack: 
 // Aisles in Natalie's Paprika. First match wins, so specific words come before general ones.
 const AISLES = [
   ['Seafood', /\b(sole|salmon|trout|cod|halibut|mahi|fish|snapper|rockfish)\b/],
-  ['Canned and Jar Goods', /\b(canned|can\b|tuna|broth|stock|tomatoes, no salt|tomato paste|capers|peanut butter)\b/],
+  ['Canned and Jar Goods', /\b(canned|can\b|tuna|broth|stock|tomatoes, no salt|tomato paste|capers|peanut butter|tahini)\b/],
   ['Meat', /\b(chicken|turkey|beef|lamb|sausage)\b/],
   ['Frozen Foods', /\bfrozen\b/],
+  ['Produce', /\b(bell peppers?|jalape[ñn]os?|serranos?|poblanos?|chiles?)\b/],
+  ['Oils and Dressings', /\bvinegar\b/],
   ['Deli', /\b(hummus|olives|castelvetrano)\b/],
   ['Produce', /\b(lettuce|banana)\b/],
   ['Dairy', /\b(yogurt|milk|cheese|feta|parmesan|cotija|ricotta|mozzarella|burrata|butter|half-and-half|cream|eggs?|tofu|tempeh)\b/],
@@ -52,9 +54,9 @@ const AISLES = [
   ['Sauces and Condiments', /\b(soy sauce|mayo|mayonnaise|dijon|mustard|chile crisp|sambal|hot sauce|sriracha|fish sauce)\b/],
   ['International Cuisine', /\b(miso|nori|mirin)\b/],
   ['Oils and Dressings', /\b(oil|vinegar)\b/],
-  ['Spices and Seasonings', /\b(salt|pepper\b(?! flakes)|oregano|turmeric|cumin|coriander|paprika|ground ginger|cinnamon|bay|za'?atar|garam masala|thyme dried)\b/],
-  ['Baking Goods', /\b(flour|sugar|honey|hemp|chia|flax|baking|vanilla|cornstarch)\b/],
-  ['Snacks', /\b(almonds?|walnuts?|pecans?|cashews?|pistachios?|chocolate|taralli|popcorn)\b/],
+  ['Spices and Seasonings', /\b(salt|pepper\b(?! flakes)|oregano|turmeric|cumin|coriander|paprika|ground ginger|cinnamon|bay|za'?atar|garam masala|thyme dried|sesame seeds)\b/],
+  ['Baking Goods', /\b(flour|sugar|honey|hemp|chia|flax\w*|baking|vanilla|cornstarch)\b/],
+  ['Snacks', /\b(pumpkin seeds|pepitas|almonds?|walnuts?|pecans?|cashews?|pistachios?|chocolate|taralli|popcorn)\b/],
   ['Produce', /./]
 ];
 const aisleOf = n => AISLES.find(([, re]) => re.test(n))[0];
@@ -78,7 +80,7 @@ const fmt = q => { const w = Math.floor(q), f = q - w; const fr = [[0, ''], [1 /
 // Same food, different wording: merge them under one line.
 const ALIASES = [
   [/^(vegetable|sunflower or vegetable|sunflower|grapeseed|canola) oil$/, 'neutral oil'],
-  [/^frozen banana$/, 'banana'], [/^small apple$/, 'apple'], [/^scallion greens$/, 'scallions'],
+  [/^(frozen )?bananas?$/, 'bananas'], [/^small apple$/, 'apple'], [/^scallion greens$/, 'scallions'],
   [/^low-sodium vegetable stock$/, 'low-sodium vegetable broth'], [/^pomegranate arils$/, 'pomegranate arils']
 ];
 const singular = w => w.replace(/(tomato|potato)es$/, '$1').replace(/ies$/, 'y').replace(/([^s])s$/, '$1');
@@ -105,10 +107,11 @@ for (const { k, m } of sources) {
     if (['office', 'out'].includes(m.slot) || m.leftoverOf) continue;   // leftovers were bought with their dinner
     for (const i of m.ingredients || []) {
       if (!i || !i.name) continue;
+      if (i.goodEggs) continue;   // delivered by Good Eggs: never on the grocery list (MEAL-RULES.md)
       if (i.onHand) { onHand.push(`${i.name}${i.amount ? ` (${i.amount})` : ''} · ${DAY[k]} ${SLOT[m.slot] || m.slot}${m.recipe ? ` (${m.recipe})` : ''}`); continue; }
       const key = keyOf(i.name);
       const where = `${DAY[k]} ${SLOT[m.slot] || m.slot}${m.recipe ? ` (${m.recipe})` : ''}`;
-      if (!items.has(key)) items.set(key, { name: i.name.replace(/\s*\(.*?\)\s*/g, ' ').trim(), uses: [], forB: true });
+      if (!items.has(key)) items.set(key, { name: ALIASES.some(([re]) => re.test(String(i.name).toLowerCase().replace(/\(.*?\)/g, '').split(',')[0].trim())) ? key : i.name.replace(/\s*\(.*?\)\s*/g, ' ').trim(), uses: [], forB: true });
       const it = items.get(key);
       it.uses.push({ where, amount: i.amount || '' });
       if (!i.sideForB) it.forB = false;
@@ -122,7 +125,7 @@ const allUses = new Map();   // key -> [{ amount, where }] including onHand uses
 for (const { k, m } of sources) {
   if (['office', 'out'].includes(m.slot) || m.leftoverOf) continue;
   for (const i of m.ingredients || []) {
-    if (!i || !i.name) continue;
+    if (!i || !i.name || i.goodEggs) continue;
     const key = keyOf(i.name);
     if (!allUses.has(key)) allUses.set(key, []);
     allUses.get(key).push({ amount: i.amount || '', where: `${DAY[k]} ${SLOT[m.slot] || m.slot}` });
@@ -130,7 +133,7 @@ for (const { k, m } of sources) {
 }
 // Units: count, volume (tsp) or weight (g). Volume and weight convert only with a known density (g per cup).
 const VOL = { tsp: 1, tbsp: 3, cup: 48 }, WT = { g: 1, oz: 28.35, lb: 453.6 };
-const DENSITY = { 'straus nonfat greek yogurt': 227, 'greek yogurt': 227, yogurt: 227, 'haiga rice': 184, rice: 185 };
+const DENSITY = { 'frozen shelled edamame': 155, edamame: 155, 'straus nonfat greek yogurt': 227, 'greek yogurt': 227, yogurt: 227, 'haiga rice': 184, rice: 185 };
 const COUNT_WORDS = { dozen: 12, ct: 1, count: 1 };
 function measure(a) {
   // "2 (32-oz) tubs" / "1 (14.5-oz) can": outer count × inner size

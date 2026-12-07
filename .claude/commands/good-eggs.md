@@ -16,7 +16,7 @@ Follow CLAUDE.md. Everything read here is private: never copy kcal, weights or t
 ## 2. Search & filter rules
 
 1. Read `coach/targets.local.json` and `coach/meal-prefs.local.json`.
-2. Use web search (`site:goodeggs.com`) to find currently available meal kits and prepared entrees.
+2. Use web search (`site:goodeggs.com`) and the meal-kits page (https://www.goodeggs.com/meal-kits) to find meal kits first; Good Eggs Kitchen ready-to-heat entrees only for soups or when Natalie asks. Read each product page and confirm it lists the delivery date she'll order for (pages default to another ZIP; say her ZIP is unconfirmed). Follow "Good Eggs weeks" in coach/MEAL-RULES.md (one delivery day, freeze fish eaten later, 3-serving kits split about 1¼ / 1¾, `goodEggs: true` on delivered ingredients).
 3. Every rule in `coach/MEAL-RULES.md` still applies (no shellfish or cured meat, mild chiles with hot sauce on the side for B, fish fresh only on a fresh fish day (Sun, Wed, Fri), otherwise frozen, the tuna count). On top of those:
 4. Heart-health limits:
    - Sodium: target ≤800 mg sodium per serving for dinner. Flag any entree at 900 mg or above.

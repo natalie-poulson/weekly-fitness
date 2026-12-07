@@ -12,19 +12,24 @@ Follow CLAUDE.md and coach/RULES.md. Keep it to one question message, one summar
 - plan.json: `weekOf` is tomorrow (the Monday the new plan starts), e.g. `2026-11-23`. Always pass it to build-plan.mjs with `--week`.
 - Write every date as YYYY-MM-DD. If the check-in runs on another day, use the Sunday that ended the week for history and the Monday after it for the plan, and say so in the summary.
 
+## 0. Connections first
+
+Before reading anything, run ToolSearch for `garmin` and `paprika`. If either is still connecting, read the files in step 1.1 meanwhile and search again; if Garmin isn't there after that, ask Natalie to run `/mcp` to reconnect before falling back to typed-in numbers. Give a one-line status before any step that takes a while.
+
 ## 1. Gather the week
 
 1. Read `coach/history.json`, `coach/profile.json`, `coach/targets.local.json`, `coach/training.json` and `plan.json` (what was scheduled, including any DELOAD days).
-2. From the Garmin Connect MCP server, for Monday–Sunday:
-   - activities (rides, swims, Pilates, strength) with time in each heart-rate zone, and whether each was finished;
-   - daily steps, intensity minutes, Body Battery and Sleep Score;
-   - daily resting heart rate for this week and the 4 weeks before (the baseline);
-   - HRV status, if Garmin reports it;
-   - this morning's weight, if it's in Garmin.
+2. From the Garmin Connect MCP server, in one parallel batch:
+   - `get_activities_by_date` (Mon–Sun), then `get_activity_hr_in_timezones` for each ride;
+   - `get_daily_steps` (Mon–Sun) and `get_weekly_intensity_minutes` (1 week);
+   - `get_sleep_summary_range` (the 5 weeks ending today: Sleep Score and resting HR for this week, resting HR for the 4-week baseline);
+   - `get_user_summary` for each day Mon–Sun (`bodyBatteryAtWakeTime`);
+   - `get_hrv_trend` (Mon–Sun) and `get_weigh_ins` (Mon–Sun).
+   Write the numbers to a scratch JSON file (format at the top of coach/garmin-week.mjs) and run `node coach/garmin-week.mjs <file>`: it prints steps, Recovery, the resting-HR and HRV flags, zone minutes per ride and the `garmin` block for history.
    If Garmin isn't connected, ask for: average daily steps, intensity minutes, average Body Battery, average Sleep Score, average resting heart rate, and the workouts done (rides, swims, Pilates classes, finishers). Heart-rate checks are then skipped, so those days can't progress this week (RULES.md).
 3. Compare what Garmin logged with plan.json, day by day. Note anything planned but missing, and anything extra.
 4. Ask in one message:
-   - This morning's weigh-in, if Garmin doesn't have it. "Skipped" is fine: record `weighIn: null`.
+   - This morning's weigh-in, if Garmin doesn't have it. "Skipped" is fine: record `weighIn: null`. If last week was skipped too, say that the trend and calorie checks are paused until she weighs in, and make the weigh-in the week's focus.
    - Tuesday or Thursday: bike or swim? Ask only if Garmin is unclear (nothing logged, or an activity that isn't a ride or a swim). Otherwise use Garmin's activity type.
    - Any session done that isn't in Garmin (Pilates, finishers, a swim the watch missed)?
    - Finishers: any move where every set hit 15 reps with 1–2 to spare? Any move that felt too heavy, stopped improving, or hurt? ("Nope" is a full answer.)
@@ -77,7 +82,7 @@ Then ask: "Reply OK to save, or tell me what to change."
    - `sessions.planned` (rides and swims split by her Tue/Thu choice, Pilates, finishers) and `sessions.completed`
    - `garmin`: avgSteps, stepGoal, intensityMin, avgBodyBattery, avgSleepScore, avgRestingHr, restingHrBaseline
    - `hr`: { mon, tue, thu }, each "pass", "fail" or "skip"; `hardNotFinished`: the days cut short (e.g. ["thu"])
-   - `choices`: { tue, thu }, from Garmin's activity type, or her answer if Garmin was unclear
+   - `choices`: { tue, thu }, from Garmin's activity type, or her answer if Garmin was unclear; null for a day with nothing done (e.g. an optional easier-week spin she skipped)
    - `nutrition`: daysOnPlan, kcalTarget, proteinTargetG, recalibration (or null)
    - `coach`: decision, next, focus, changed ("mon", "thu", "tue", "steps" or null)
    Never rewrite past weeks unless Natalie asks.
