@@ -97,7 +97,7 @@ const GEN = {
       if (left >= 4) {
         const cd = clamp(Math.round(left * 0.35), 2, 5), s = warmBlock(left - cd);
         for (let i = 1; i <= L.rounds; i++) {
-          s.push(S('Max Effort ' + i + '/' + L.rounds, L.work, [85,95], [45,52], 'Zone 5', 'Seated, strong and steady for ' + L.work + ' min. Empty the tank in the last 30s.'));
+          s.push(S('Max Effort ' + i + '/' + L.rounds, L.work, [85,95], [38,42], 'Zone 5', 'Seated, strong and steady for ' + L.work + ' min. Empty the tank in the last 30s.'));
           s.push(S('Easy Spin ' + i + '/' + L.rounds, L.easy, [80,90], [22,27], 'Zone 1-2', 'Flat road. Drop resistance, deep breaths, let heart rate recover.'));
         }
         return s.concat(coolBlock(cd));
@@ -108,7 +108,7 @@ const GEN = {
     const s = warmBlock(wu);
     for (let i = 1; i <= r; i++) {
       const easyMin = (i === r && cd === 1) ? 2 : 3;
-      s.push(S('Max Effort ' + i + '/' + r, 3, [85,95], [45,52], 'Zone 5', 'Seated, strong and steady for 3 min. Empty the tank in the last 30s.'));
+      s.push(S('Max Effort ' + i + '/' + r, 3, [85,95], [38,42], 'Zone 5', 'Seated, strong and steady for 3 min. Empty the tank in the last 30s.'));
       s.push(S('Easy Spin ' + i + '/' + r, easyMin, [80,90], [22,27], 'Zone 1-2', 'Flat road. Drop resistance, deep breaths, let heart rate recover.'));
     }
     if (extra > 0) s.push(S('Zone 2 Settle', extra, [85,95], [26,31], 'Zone 2', 'Steady and conversational.'));
