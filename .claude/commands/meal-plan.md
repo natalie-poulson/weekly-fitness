@@ -29,6 +29,7 @@ Ask the `household.askBeforePlanning` questions, with defaults filled in so "def
 - Anything else: guests, a late night, travel, food to use up?
 - Already at home in quantity (eggs, yogurt, bread, tortillas)? (sets `plan.stock` so the package check counts it)
 - Still there from last week (each `carryOver` item, with roughly how much)? Only confirmed items count as on hand.
+- Any Good Eggs meal last week? Ask if it's a keeper and add or update it in `goodEggsFavorites` (coach/meal-prefs.local.json), as in /good-eggs step 4.
 - Too tired to cook next week? If yes, ask which meals Good Eggs covers (default: weekday dinners as meal kits; Kitchen soups OK) and the delivery day (default Monday), then follow "Good Eggs weeks" in MEAL-RULES.md and /good-eggs.
 - Anything to use up (an unopened cheese, a half bag of greens)? Plan recipes around these and the confirmed carryOver first.
 

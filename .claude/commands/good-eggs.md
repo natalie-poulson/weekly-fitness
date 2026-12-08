@@ -16,6 +16,7 @@ Follow CLAUDE.md. Everything read here is private: never copy kcal, weights or t
 ## 2. Search & filter rules
 
 1. Read `coach/targets.local.json` and `coach/meal-prefs.local.json`.
+   - Start with `goodEggsFavorites` in meal-prefs: check each one's page and offer any that are in stock before new finds (mark them ★ favorite).
 2. Use web search (`site:goodeggs.com`) and the meal-kits page (https://www.goodeggs.com/meal-kits) to find meal kits first; Good Eggs Kitchen ready-to-heat entrees only for soups or when Natalie asks. Read each product page and confirm it lists the delivery date she'll order for (pages default to another ZIP; say her ZIP is unconfirmed). Follow "Good Eggs weeks" in coach/MEAL-RULES.md (one delivery day, freeze fish eaten later, 3-serving kits split about 1¼ / 1¾, `goodEggs: true` on delivered ingredients).
 3. Every rule in `coach/MEAL-RULES.md` still applies (no shellfish or cured meat, mild chiles with hot sauce on the side for B, fish fresh only on a fresh fish day (Sun, Wed, Fri), otherwise frozen, the tuna count). On top of those:
 4. Heart-health limits:
@@ -41,4 +42,5 @@ Show 3 candidate kits/meals with:
 1. **For a single swap**: Update `coach/meal-history.local.json`, run `node coach/check-meals.mjs`, update the Paprika meal planner for that date, and write portion notes in Paprika Notes.
 2. **For a full week**: Build the plan (Sunday dinner to next Sunday's breakfast) in `coach/meal-history.local.json` with `tags: ["goodEggs"]`, verify with `check-meals.mjs`, and populate all planned slots in the Paprika meal planner (weekday smoothies/breakfasts, lunches, `[Good Eggs]` dinners, pre-ride snacks, and daily snacks with exact portions).
 3. **Paprika labeling**: Every Good Eggs meal's `plannerName` starts with "[Good Eggs]" (e.g. "[Good Eggs] Chicken Tinga Tacos") so it is easy to spot on the calendar. Write the planner and Notes with `node coach/paprika-sync.mjs` as in /meal-plan step 5.
-4. **Groceries**: Do **not** add Good Eggs items to the Paprika grocery list. Only add any pantry staples (e.g. olive oil, salad greens) that Natalie needs to buy separately.
+4. **Favorites**: when Natalie says she liked a Good Eggs meal, add it to `goodEggsFavorites` in `coach/meal-prefs.local.json` (name, type, url, servings, rating, lastHad, timesHad, paprika recipe name if one was made, notes). If it's already there, bump `timesHad` and `lastHad`. If she didn't like one, remove it.
+5. **Groceries**: Do **not** add Good Eggs items to the Paprika grocery list. Only add any pantry staples (e.g. olive oil, salad greens) that Natalie needs to buy separately.
