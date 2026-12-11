@@ -59,7 +59,7 @@ check-meals.mjs enforces all of these.
 
 ## Recipes (zero hallucination)
 
-Use what's at home first: before searching, list last week's confirmed `carryOver` and anything Natalie names to use up, and look for recipes built around them (e.g. a Cotija breakfast). check-meals warns about any carryOver item the plan doesn't use.
+Use what's at home first: before searching, list last week's confirmed `carryOver`, anything Natalie names to use up and anything she's picking from the garden (asked every week; garden ingredients are `onHand: true`), and look for recipes built around them (e.g. a Cotija breakfast). check-meals warns about any carryOver item the plan doesn't use.
 
 Check Paprika first (4–5★ any time; unrated means untested), then NYT Cooking MCP, then web search for published recipes by NYT Cooking, Ina Garten, Alison Roman, Smitten Kitchen, Claire Saffitz, or Courtney Storer (courtneystorer.substack.com; only posts whose full recipe is free to read) (max 2 dinners per source). Build around what's in season. Never create original recipes or reconstruct cookbook recipes from memory—every new candidate must have a live `sourceUrl` whose exact ingredient list and directions you fetched and verified in this session. Adapt to Natalie's rules only in the Coach Notes block (e.g. chicken breasts for thighs, Straus nonfat yogurt, chile on the side for B), keeping the base recipe text verbatim.
 

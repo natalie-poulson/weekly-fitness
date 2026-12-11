@@ -32,7 +32,7 @@ People: **Natalie** (the training plan and every meal check are hers) and **B** 
 ## Slash commands
 
 - `/weekly-checkin` · Sunday morning review, decision, plan.json, encrypt, push, then hand off to /meal-plan.
-- `/meal-plan` · asks about office days, nights out, swims and holidays first; plans Natalie's week (dinner for B); fills all planned slots in the Paprika planner (including weekday smoothies/breakfasts, pre-ride snacks, and daily snacks with portions), puts portions in recipe Notes and adds to the Paprika "My Grocery List" (aisle, amount and meals on every item).
+- `/meal-plan` · asks about office days, nights out, swims, holidays and garden produce first; plans Natalie's week (dinner for B); fills all planned slots in the Paprika planner (including weekday smoothies/breakfasts, pre-ride snacks, and daily snacks with portions), puts portions in recipe Notes and adds to the Paprika "My Grocery List" (aisle, amount and meals on every item).
 - `/meal-swap` · changes one meal mid-week, with the same Notes and grocery rules.
 - `/good-eggs` · Good Eggs meal kits and prepared meals for one swap or a too-tired week. Suggestions only: never log in, add to cart or order.
 
