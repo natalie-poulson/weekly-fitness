@@ -42,5 +42,14 @@ Show 3 candidate kits/meals with:
 1. **For a single swap**: Update `coach/meal-history.local.json`, run `node coach/check-meals.mjs`, update the Paprika meal planner for that date, and write portion notes in Paprika Notes.
 2. **For a full week**: Build the plan (Sunday dinner to next Sunday's breakfast) in `coach/meal-history.local.json` with `tags: ["goodEggs"]`, verify with `check-meals.mjs`, and populate all planned slots in the Paprika meal planner (weekday smoothies/breakfasts, lunches, `[Good Eggs]` dinners, pre-ride snacks, and daily snacks with exact portions).
 3. **Paprika labeling**: Every Good Eggs meal's `plannerName` starts with "[Good Eggs]" (e.g. "[Good Eggs] Chicken Tinga Tacos") so it is easy to spot on the calendar. Write the planner and Notes with `node coach/paprika-sync.mjs` as in /meal-plan step 5.
-4. **Favorites**: when Natalie says she liked a Good Eggs meal, add it to `goodEggsFavorites` in `coach/meal-prefs.local.json` (name, type, url, servings, rating, lastHad, timesHad, paprika recipe name if one was made, notes). If it's already there, bump `timesHad` and `lastHad`. If she didn't like one, remove it.
+4. **Favorites**: when Natalie says she liked a Good Eggs meal, add it to `goodEggsFavorites` in `coach/meal-prefs.local.json` (name, type, url, servings, rating, lastHad, timesHad, paprika recipe name if one was made, notes). If it's already there, bump `timesHad` and `lastHad`. If she didn't like one, remove it. Then rebuild the phone rules doc (Phone handoff below).
 5. **Groceries**: Do **not** add Good Eggs items to the Paprika grocery list. Only add any pantry staples (e.g. olive oil, salad greens) that Natalie needs to buy separately.
+
+## Phone handoff (Google Drive)
+
+Natalie can pick kits away from her Mac in a Claude app Project ("Good Eggs Coach") that reads the rules doc in the Drive folder "Good Eggs Coach" and saves each order there as a "Good Eggs order YYYY-MM-DD" doc. Folder and rules doc ids are in `coach/good-eggs-drive.local.json` (private).
+
+- **Pick up orders first.** At the start of /good-eggs and /meal-plan, search Drive: `title contains 'Good Eggs order' and not title contains '(used)' and trashed = false`. For each one with `STATUS: NEW`, read it and use it as the chosen kits (skip sections 2–3 for those; still check them against the rules and say if one breaks a rule). Once the plan is saved, rename it to "<title> (used)" with the Drive connector. Never change its text.
+- **Keep the rules doc in step.** Run `node coach/good-eggs-brief.mjs` after any change to MEAL-RULES.md, this file or meal-prefs (favorites included). If it says CHANGED: create a new Google Doc titled "Good Eggs Coach rules" in the folder from `coach/good-eggs-brief.local.md` (`contentMimeType: text/markdown`), read it back, trash the old one, save the new `rulesDocId`, then run `node coach/good-eggs-brief.mjs --mark-synced`. Never edit the Drive doc by hand.
+- The brief holds food rules, favorites and the delivery ZIP only: no weight, calorie targets or other health numbers. Keep it that way when changing the script.
+

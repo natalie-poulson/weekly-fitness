@@ -16,6 +16,7 @@ Follow CLAUDE.md. Everything read here is private: never copy kcal, weights or t
 4. `coach/meal-prefs.local.json`: every food, timing and grocery rule.
 5. `coach/meal-history.local.json`: every `final` plan from the last 5 weeks (rolling 30-day meat limits, repeats).
 6. Paprika MCP: the recipe list with ratings. Fewer than about 20 recipes rated 4★ or more → `newRecipeTarget` 4, otherwise 2. (If Paprika MCP is unavailable, print all blocks and lists in chat for manual copy-pasting).
+6a. Google Drive: any new Good Eggs order saved from the phone (see /good-eggs "Phone handoff"). If there is one, those kits are this week's Good Eggs dinners: say so in the step 1 questions instead of asking which meals Good Eggs covers.
 7. NYT Cooking MCP: your saved recipes and favorites. Use them as candidates; they count as untested until they're in Paprika with a rating.
 
 ## 1. Ask (one message)

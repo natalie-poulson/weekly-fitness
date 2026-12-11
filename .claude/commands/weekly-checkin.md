@@ -91,6 +91,7 @@ Then ask: "Reply OK to save, or tell me what to change."
 4. Build next week: `node coach/build-plan.mjs --status <DECISION> --week <Monday> [one change flag] --headline "<one line>" [--note "day: text"] [--off day for each travel or skipped day] --save`. Use `--dry-run` first if unsure. Notes clear automatically when there's no change. If the week is a DELOAD for any reason other than being due, say why in the headline. Show its output, including the easier-week counter.
 5. Run `node coach/update-block.mjs` so the targets and training days for next week (including easier-week rest days) are ready for the meal plan. Check the new calorie target if it changed.
 6. Run `node coach/encrypt.mjs` directly (it reads the passcode privately from macOS Keychain `"heartplan-vault"` without printing or exposing it, and reuses the existing salt so her iPhone stays unlocked). If it exits saying Keychain isn't set up yet, ask Natalie to run `node coach/encrypt.mjs --save-keychain` once in a second Terminal tab and wait for "done".
+6a. Run `node coach/good-eggs-brief.mjs`. If it says CHANGED, update the Drive rules doc as in /good-eggs "Phone handoff" (one status line either way).
 7. Run `git status`. If profile.json, history.json or any .local. file is listed, stop (see Quick fixes in SETUP-GUIDE.md).
 8. Show the push line and run it if she says "Go ahead":
    `git add plan.json history.enc coach/training.json && git commit -m "Weekly check-in <Sunday date>" && git push`
