@@ -3,9 +3,9 @@
   "current": {
     "status": "HOLD",
     "stepGoal": 7500,
-    "headline": "Same week again: add both finishers and keep Tuesday in Zone 2.",
+    "headline": "Steady rides Monday and Tuesday, then off for travel.",
     "minutes": {
-      "mon": 30,
+      "mon": 45,
       "tue": 45,
       "wed": 20,
       "thu": 35,
@@ -22,9 +22,9 @@
       "mon": 1,
       "thu": 1
     },
-    "weeksSinceDeload": 1,
+    "weeksSinceDeload": 2,
     "lastDeloadWeekOf": "2026-11-30",
-    "lastPlanWeekOf": "2026-12-14",
+    "lastPlanWeekOf": "2026-12-21",
     "dumbbells": {
       "rdl": {
         "lb": 20,
@@ -49,11 +49,31 @@
     },
     "adjustments": [
       {
+        "day": "mon",
+        "text": "cut to 30 min if you feel drained"
+      },
+      {
         "day": "tue",
-        "text": "keep it conversational, lower resistance to stay in Zone 2"
+        "text": "ride before the flight if you have the energy; weights optional"
+      },
+      {
+        "day": "wed",
+        "text": "traveling, no ride or Pilates"
+      },
+      {
+        "day": "thu",
+        "text": "traveling, walk or rest"
+      },
+      {
+        "day": "fri",
+        "text": "traveling, no ride or Pilates"
       }
     ],
-    "offDays": []
+    "offDays": [
+      "wed",
+      "thu",
+      "fri"
+    ]
   },
   "rideTypes": {
     "hiit": {
@@ -258,14 +278,14 @@
     {
       "key": "mon",
       "name": "Monday",
-      "zone": "Zone 5",
-      "zc": "z5",
-      "focus": "VO2 Max",
-      "title": "The HIIT Engine",
-      "short": "HIIT bike",
-      "text": "30 min stationary bike. Warm up, then 4 rounds of 3 min max effort + 3 min easy spin.",
+      "zone": "Zone 2",
+      "zc": "z2",
+      "focus": "Endurance",
+      "title": "Steady Cruise",
+      "short": "Cruise",
+      "text": "45 min home bike cruise. You can talk, but not sing.",
       "ride": {
-        "type": "hiit"
+        "type": "cruise"
       }
     },
     {
@@ -276,7 +296,7 @@
       "focus": "Endurance",
       "title": "Swim or Bike Cruise",
       "short": "Swim / cruise",
-      "text": "45–60 min home bike cruise (conversational pace)",
+      "text": "45 min home bike cruise. You can talk, but not sing.",
       "ride": {
         "type": "cruise"
       },

@@ -121,6 +121,8 @@ const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const words = (arr, extra) => new RegExp('\\b(' + [...list(arr), ...extra].map(w => esc(low(w)).replace(/s$/, 's?')).join('|') + ')\\b');
 const R = MP.rules || {}, TR = MP.training || {}, ML = MP.meals || {}, HH = MP.household || {}, DIET = MP.diet || {};
 const SHELLFISH = words(R.noShellfish, ['prawns', 'shellfish']);
+// rules.avoidFoods (optional): whole words never planned; "wine" doesn't match wine vinegar
+const AVOID = list(R.avoidFoods).length ? new RegExp('(?<!\\p{L})(' + list(R.avoidFoods).map(w => esc(low(w))).join('|') + ')(?!\\p{L})(?! vinegar)', 'u') : null;
 const CURED = words(R.noCuredOrProcessedMeats, ['deli', 'pancetta', 'guanciale', 'pepperoni', 'chorizo', 'hot dogs', 'ham']);
 const HOT = /(red pepper flakes|chil[ei] flakes|crushed red pepper|cayenne|sriracha|gochujang|gochugaru|sambal|harissa|chil[ei] crisp|chil[ei] oil|hot sauce|serrano|habanero|scotch bonnet|thai chil[ei]|bird'?s[- ]eye|in adobo|chil[ei] de [aá]rbol|curry paste)/;
 const JALAPENO = /jalape[nñ]o/;
@@ -180,6 +182,7 @@ function checkFood(m, where) {
   if (SHELLFISH.test(all)) bad(label, 'shellfish (no clams, mussels or shrimp)');
   if (CURED.test(all)) bad(label, 'cured or processed meat');
   if (POWDER.test(all)) bad(label, 'protein powder (protein comes from food)');
+  if (AVOID) { const hit = [...ingsOf(m).map(i => low(i.name)), ...protOf(m)].find(n => AVOID.test(n)); if (hit) bad(label, `"${hit}" is on the avoid list (meal-prefs rules.avoidFoods)`); }
   for (const i of ingsOf(m)) {
     const n = low(i.name);
     if (!i.sideForB && (HOT.test(n) || (JALAPENO.test(n) && !/seeded/.test(n)))) bad(label, `"${i.name}" is hot; leave it out or serve it on the side for B (sideForB)`);
@@ -283,7 +286,7 @@ for (const k of KEYS) {
       if (OATS.test(foodText(b))) bad(where, 'breakfast: something other than oats (she has steel-cut oats at the office)');
     }
     for (const l of slot('lunch')) if (isNum(l.totalMin) && l.totalMin > LUNCH_MAX) bad(where, `lunch takes ${l.totalMin} min; weekday lunches are ${LUNCH_MAX} min or less`);
-    for (const m of meals) if (protOf(m).includes('eggs')) bad(where, `${m.slot}: eggs as a meal only on weekends`);
+    if (!list(R.eggs && R.eggs.days).includes(k)) for (const m of meals) if (protOf(m).includes('eggs')) bad(where, `${m.slot}: eggs as a meal only on weekends`);
     for (const m of meals) if (hasTag(m, 'sweet')) bad(where, `${m.slot}: sweet treats only on Sat or Sun`);
   }
 
@@ -372,6 +375,10 @@ const scaled = base => Math.min(base, Math.ceil(base * dinnersW.length / 7));
 const fishMin = scaled(R.fishMealsPerWeekMin ?? 2);
 const fish = fresh.filter(r => isFishMeal(r.m)).length;
 if (fish < fishMin) bad('week', `${fish} fish meal(s); plan at least ${fishMin}`);
+if (isNum(R.fishMealsPerWeekMax) && fish > R.fishMealsPerWeekMax) bad('week', `${fish} fish meals; max ${R.fishMealsPerWeekMax} a week`);
+const redW = fresh.filter(r => protOf(r.m).some(x => ['beef', 'lamb', 'pork sausage'].includes(x))).length, RW = (R.redMeat && R.redMeat.mealsPerWeek) || null;
+if (RW && redW > RW[1]) bad('week', `${redW} red-meat meals; max ${RW[1]} a week`);
+else if (RW && redW < Math.min(RW[0], Math.floor(dinnersW.length / 3))) warn('week', `${redW} red-meat meals; aim for ${RW[0]}-${RW[1]} a week`);
 const tunaMax = R.tunaServingsPerWeekMax ?? 2;
 const tuna = planned.reduce((a, r) => { const p = protOf(r.m); return a + (p.includes('albacore') ? (r.m.tunaServings ?? 2) : p.includes('tuna') ? (r.m.tunaServings ?? 1) : 0); }, 0);
 if (tuna > tunaMax) bad('week', `${tuna} tuna servings (albacore counts as 2); max ${tunaMax}`);

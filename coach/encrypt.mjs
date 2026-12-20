@@ -105,6 +105,9 @@ if (inPath === DEFAULT_IN && existsSync(PROFILE)) {
   const who = prof.historyPerson || 'natalie';
   const g = prof.people && prof.people[who] ? prof.people[who].goalWeightLb : null;
   data.goals = data.goals || {};
+  // goalPaused in profile.json: the Progress tab hides the goal and shows the trend without judging it.
+  const paused = !!(prof.people && prof.people[who] && prof.people[who].goalPaused);
+  if (!!data.goals.paused !== paused) { data.goals.paused = paused; goalChanged = true; }
   if (typeof g === 'number') {
     if (data.goals.goalWeight !== g) {
       console.log(`• Goal weight ${data.goals.goalWeight ?? 'not set'} → ${g} lb (from coach/profile.json)`);

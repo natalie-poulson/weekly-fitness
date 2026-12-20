@@ -167,7 +167,7 @@ Tempo levels: L1 1 × 15 min (35 min) · L2 2 × 10 (35) · L3 2 × 12 (40) · L
 
 ### profile.json (private)
 
-`historyPerson` (whose weigh-ins are in history.json), then for each person in `people`: `name`, `sex`, `age`, `heightIn`, `weightLb`, `goalWeightLb`, `activity`, `goal`, `kcalAdjust`, `kcalOverride` (avoid), `proteinOverrideG`. Run `node coach/update-block.mjs` after any change.
+`historyPerson` (whose weigh-ins are in history.json), then for each person in `people`: `name`, `sex`, `age`, `heightIn`, `weightLb`, `goalWeightLb`, `activity`, `goal`, `kcalAdjust`, `kcalOverride` (avoid), `proteinOverrideG`, `goalPaused` (true keeps the goal weight saved but hides it in the Progress tab). Run `node coach/update-block.mjs` after any change.
 
 ### meal-history.local.json (private)
 

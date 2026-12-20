@@ -1,15 +1,31 @@
 {
   "schema": 1,
-  "weekOf": "2026-12-14",
-  "generatedAt": "2026-12-14T02:56:15.043Z",
+  "weekOf": "2026-12-21",
+  "generatedAt": "2026-12-20T19:04:26.540Z",
   "calibration": {
     "status": "HOLD",
-    "headline": "Same week again: add both finishers and keep Tuesday in Zone 2.",
+    "headline": "Steady rides Monday and Tuesday, then off for travel.",
     "stepGoal": 7500,
     "adjustments": [
       {
+        "day": "mon",
+        "text": "cut to 30 min if you feel drained"
+      },
+      {
         "day": "tue",
-        "text": "keep it conversational, lower resistance to stay in Zone 2"
+        "text": "ride before the flight if you have the energy; weights optional"
+      },
+      {
+        "day": "wed",
+        "text": "traveling, no ride or Pilates"
+      },
+      {
+        "day": "thu",
+        "text": "traveling, walk or rest"
+      },
+      {
+        "day": "fri",
+        "text": "traveling, no ride or Pilates"
       }
     ]
   },
@@ -17,16 +33,15 @@
     {
       "key": "mon",
       "name": "Monday",
-      "zone": "Zone 5",
-      "zc": "z5",
-      "focus": "VO2 Max",
-      "title": "The HIIT Engine",
-      "short": "HIIT bike",
-      "text": "30 min stationary bike, level 1. Warm up, then 4 rounds of 3 min max effort + 3 min easy spin.",
+      "zone": "Zone 2",
+      "zc": "z2",
+      "focus": "Endurance",
+      "title": "Steady Cruise",
+      "short": "Cruise",
+      "text": "45 min home bike cruise. You can talk, but not sing.",
       "ride": {
-        "type": "hiit",
-        "minutes": 30,
-        "level": 1
+        "type": "cruise",
+        "minutes": 45
       }
     },
     {
@@ -37,7 +52,7 @@
       "focus": "Endurance",
       "title": "Swim or Bike Cruise",
       "short": "Swim / cruise",
-      "text": "45–60 min home bike cruise (conversational pace)",
+      "text": "45 min home bike cruise. You can talk, but not sing.",
       "ride": {
         "type": "cruise",
         "minutes": 45

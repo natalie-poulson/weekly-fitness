@@ -690,7 +690,7 @@ function weightCard(H) {
   if (!idx.length) return '<div class="card"><div class="ch-h"><h2>Weight</h2></div><p class="verdict">No weigh-ins yet. Weigh in Sunday morning before the check-in.</p></div>';
   const G0 = H.goals || {};
   const g = { startWeight: typeof G0.startWeight === 'number' ? G0.startWeight : W[idx[0]].weighIn.lbs,
-              goalWeight: typeof G0.goalWeight === 'number' ? G0.goalWeight : null,
+              goalWeight: !G0.paused && typeof G0.goalWeight === 'number' ? G0.goalWeight : null,
               weeklyLossPct: Array.isArray(G0.weeklyLossPct) ? G0.weeklyLossPct : [0.5, 0.8] };
   if (idx.length < 2) {
     return '<div class="card"><div class="ch-h"><h2>Weight</h2></div>' +
@@ -703,6 +703,7 @@ function weightCard(H) {
   const lost = g.startWeight - tr[last], weeksToGoal = (lbsWk > 0 && g.goalWeight != null) ? Math.ceil((tr[last] - g.goalWeight) / lbsWk) : null;
   const band = g.weeklyLossPct, cls = pct < band[0] ? 'lo' : pct > band[1] ? 'hi' : 'ok';
   const lbl = cls === 'ok' ? 'On target' : cls === 'lo' ? 'Below target' : 'Above target';
+  const paused = !!G0.paused;                       // goal paused: show the trend, judge nothing
   const hasGoal = g.goalWeight != null;
 
   const VW = 340, VH = 210, L = 36, R = 10, T = 12, B = 26, n = W.length;
@@ -725,10 +726,11 @@ function weightCard(H) {
   s += '</svg>';
 
   const toGo = hasGoal ? tr[last] - g.goalWeight : null;
-  return '<div class="card"><div class="ch-h"><h2>Weight</h2><span class="tgt ' + cls + '">' + lbl + '</span></div>' +
+  return '<div class="card"><div class="ch-h"><h2>Weight</h2>' + (paused ? '' : '<span class="tgt ' + cls + '">' + lbl + '</span>') + '</div>' +
+    (paused ? '<div class="hero"><span class="big">' + f1(tr[last]) + ' lb</span><span class="muted">3-week trend</span></div><p class="verdict">Tracking only, no target right now.</p>' :
     '<div class="hero"><span class="big">' + (lost >= 0 ? '−' : '+') + f1(Math.abs(lost)) + ' lb</span><span class="muted">since you started</span></div>' +
     '<p class="verdict">Losing about <b>' + f1(lbsWk) + ' lb a week</b> (' + pct.toFixed(1) + '%; target ' + band[0] + '–' + band[1] + '%).' +
-    (hasGoal ? ' <b>' + f1(toGo) + ' lb</b> to your goal of ' + g.goalWeight + (weeksToGoal != null ? ', about <b>' + weeksToGoal + ' weeks</b> at this pace.' : '.') : '') + '</p>' +
+    (hasGoal ? ' <b>' + f1(toGo) + ' lb</b> to your goal of ' + g.goalWeight + (weeksToGoal != null ? ', about <b>' + weeksToGoal + ' weeks</b> at this pace.' : '.') : '') + '</p>') +
     (W[n - 1].weighIn ? '' : '<p class="note">No weigh-in this week.</p>') +
     '<details class="chart-d"><summary>Show chart</summary>' + s +
     '<div class="legend"><span><i class="lg-dot"></i>Weigh-in</span><span><i class="lg-line"></i>3-week trend</span>' + (hasGoal ? '<span><i class="lg-dash"></i>Goal</span>' : '') + '</div>' +
@@ -780,7 +782,7 @@ function nutritionCard(W) {
     '<p class="fn">Days on plan = your answer at the Sunday check-in.' + (lastRecal ? ' Calories last changed ' + fmtDate(lastRecal.weekOf) + ': ' + lastRecal.nutrition.recalibration.fromKcal.toLocaleString('en-US') + ' → ' + lastRecal.nutrition.recalibration.toKcal.toLocaleString('en-US') + '.' : '') + '</p></details></div>';
 }
 /* Same fields every week. Tile dots: green = good, amber = the signal that held or eased the plan. */
-function coachCard(W) {
+function coachCard(W, paused) {
   const tr = trendSeries(W), sum = o => (o.rides || 0) + (o.swims || 0) + (o.pilates || 0) + (o.finishers || 0);
   const rows = W.map((w, i) => {
     let wt = 'Missed', ws = 'na';
@@ -788,7 +790,7 @@ function coachCard(W) {
       let j = i - 1; while (j >= 0 && tr[j] == null) j--;
       const d = j < 0 ? null : tr[i] - tr[j];
       wt = d == null ? 'Start' : (d <= 0 ? '−' : '+') + f1(Math.abs(d)) + ' lb';
-      ws = d == null ? 'na' : (d <= -0.3 ? 'ok' : 'warn');
+      ws = d == null || (paused && i === W.length - 1) ? 'na' : (d <= -0.3 ? 'ok' : 'warn');
     }
     const p = sum(w.sessions.planned), cpl = sum(w.sessions.completed), G = w.garmin;
     return { w, wt, ws,
@@ -817,7 +819,7 @@ function renderUnlocked(H) {
   const co = W.filter(w => w.coach && w.coach.decision && w.sessions && w.sessions.planned && w.sessions.completed && w.garmin && w.nutrition);
   return '<div class="phead"><div><div class="lbl">' + (H.sample ? 'Sample history · ' : '') + W.length + ' week' + (W.length === 1 ? '' : 's') + '</div><h1>Progress</h1></div>' +
     '<button class="btn ghost sm" data-act="lock">' + LOCK_SVG.replace('<svg', '<svg width="16" height="16" style="margin-right:6px"') + 'Lock / Clear Key</button></div>' +
-    weightCard(H) + (ex.length ? exerciseCard(ex) : '') + (nu.length ? nutritionCard(nu) : '') + (co.length ? coachCard(co) : '');
+    weightCard(H) + (ex.length ? exerciseCard(ex) : '') + (nu.length ? nutritionCard(nu) : '') + (co.length ? coachCard(co, !!(H.goals && H.goals.paused)) : '');
 }
 
 /* ================= Navigation & events ================= */
